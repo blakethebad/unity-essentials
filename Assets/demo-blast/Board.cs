@@ -123,15 +123,14 @@ public class Board : ITileListener
 			return;
 
 		var processedTiles = new List<Tile>();
+		var droppedTiles = new List<Tile>();
 		foreach(var emptyTile in emptyTiles)
-		{
-			GetTileFromAbove(emptyTile, processedTiles);
-		}
+			GetTileFromAbove(emptyTile, processedTiles, droppedTiles);
 
-		DropEntities();
+		_listener.OnEntitiesDropped(droppedTiles, DropEntities);
 	}
 
-	private void GetTileFromAbove(Tile emptyTile, List<Tile> processedTiles)
+	private void GetTileFromAbove(Tile emptyTile, List<Tile> processedTiles, List<Tile> droppedTiles)
 	{
 		if(processedTiles.Contains(emptyTile))
 			return;
@@ -140,7 +139,6 @@ public class Board : ITileListener
 		var y = emptyTile.Y + 1;
 		if (y >= _tiles.GetLength(1) || y < 0)
 		{
-			y = emptyTile.Y;
 			var randomColorIndex = Random.Range(0, _tempColors.Length - 1);
 			var randomColor = _tempColors[randomColorIndex];
 			var entityData = new TileEntityData()
@@ -153,6 +151,7 @@ public class Board : ITileListener
 			_listener.OnEntityCreated(x, y, tileEntity, entityData);
 
 			_entities.Add(tileEntity);
+			droppedTiles.Add(emptyTile);
 		}
 		else
 		{
@@ -162,11 +161,10 @@ public class Board : ITileListener
 				var entity = topTile.Entity;
 				topTile.Entity = null;
 				emptyTile.Entity = entity;
-
-				_listener.OnEntityMoved(entity, emptyTile);
+				droppedTiles.Add(emptyTile);
 			}
 			
-			GetTileFromAbove(topTile, processedTiles);
+			GetTileFromAbove(topTile, processedTiles, droppedTiles);
 		}
 
 		processedTiles.Add(emptyTile);

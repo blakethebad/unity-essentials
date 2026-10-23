@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PrimeTween;
 using UnityEngine;
 using UnityEssentials.Utilities;
 
@@ -15,7 +16,11 @@ public class StoneViewMono : MonoBehaviour, ITileEntityView
 	};
 
 	[SerializeField] private SpriteRenderer spriteRenderer;
+	[SerializeField] private float dropDuration = 0.3f;
+	[SerializeField] private Ease dropEase = Ease.Linear;
 	private Stone _stoneEntity;
+
+	private Tween _dropAnimation;
 
 	//Probably the casting here should not supposed to happen but lets see
 	public void Bind(ITileEntity tileEntity)
@@ -25,11 +30,16 @@ public class StoneViewMono : MonoBehaviour, ITileEntityView
 		spriteRenderer.color = color;
 	}
 
-    public void MoveToTile(Tile tile)
+    public Tween MoveToTile(Tile tile)
     {
 		var position = new Vector2(tile.X, tile.Y);
-		transform.position = position;
-		Log.Error($"Moving to {position}");
+
+		if(_dropAnimation.isAlive)
+			_dropAnimation.Stop();
+
+		_dropAnimation = Tween.Position(transform, position, dropDuration, dropEase);
+
+		return _dropAnimation;
 	}
 
     public void SetEntityPosition(int x, int y)

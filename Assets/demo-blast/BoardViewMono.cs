@@ -1,16 +1,19 @@
+using System;
 using System.Collections.Generic;
+using PrimeTween;
 using UnityEngine;
 public interface IBoardListener
 {
 	void OnBoardGenerated(in Tile[] tiles);
 	void OnEntityCreated(int posX, int posY, ITileEntity entity, TileEntityData entityData);
 	void OnEntitiesMatched(List<ITileEntity> matchedEntities);
-	void OnEntityMoved(ITileEntity tileEntity, Tile newTile);
-
+	void OnEntitiesDropped(List<Tile> droppedTiles, Action onViewComplete);
 }
 
 public class BoardViewMono : MonoBehaviour, IBoardListener
 {
+	[SerializeField] private float nextDropDelay = 0.3f;
+
 	private Board _board;
 	private ITileView[,] _tileViews;
 	private Dictionary<ITileEntity, ITileEntityView> _entityViewMap;
@@ -58,11 +61,17 @@ public class BoardViewMono : MonoBehaviour, IBoardListener
 		}
 	}
 
-    public void OnEntityMoved(ITileEntity tileEntity, Tile newTile)
-    {
-		if(!_entityViewMap.TryGetValue(tileEntity, out var view))
-			return;
+	public void OnEntitiesDropped(List<Tile> droppedTiles, Action onViewComplete)
+	{
+		foreach(var tile in droppedTiles)
+		{
+			var entity = tile.Entity;
+			if(entity == null || !_entityViewMap.TryGetValue(entity, out var view))
+				continue;
+			view.MoveToTile(tile);
+		}
 
-		view.MoveToTile(newTile);
-    }
+		onViewComplete.Invoke();
+		//Tween.Delay(nextDropDelay, onViewComplete);
+	}
 }
