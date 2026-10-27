@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class TileViewFactory : ITileViewFactory
+public class TileViewFactory
 {
 	//TODO: Later would be asset reference
 	private TileViewMono _tileViewPrefab;

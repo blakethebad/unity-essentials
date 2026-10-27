@@ -25,11 +25,12 @@ public class Main : MonoBehaviour
 		var sizeY = boardSizeY;
 
 		var tileViewFactory = new TileViewFactory(tileViewPrefab, transform);
-		var tileEntityFactory = new TileEntityFactory(stoneViewPrefab);
+		var entityFactory = new EntityFactory();
 
-		_board = new Board(tileEntityFactory, boardView);
+		_board = new Board(entityFactory, boardView);
 
-		boardView.SetupView(_board, tileViewFactory, tileEntityFactory);
+		var entityViewFactory = new EntityViewFactory(stoneViewPrefab);
+		boardView.SetupView(_board, tileViewFactory, entityViewFactory);
 		gridCamera.PositionCamera(sizeX, sizeY);
 		_board.GenerateBoard(sizeX, sizeY);
 	}

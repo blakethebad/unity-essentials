@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2443662687396441706}
   - component: {fileID: 7515637442269855255}
   m_Layer: 0
-  m_Name: TileEntityView
+  m_Name: pref_stoneView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

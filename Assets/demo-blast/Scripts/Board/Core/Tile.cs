@@ -1,9 +1,10 @@
 public class Tile
 {
+	public bool IsBottomTile { get; private set; }
 	public int X { get; private set; }
 	public int Y { get; private set; }
 
-	public ITileEntity Entity;
+	public IEntity Entity;
 
 	public void Initialize( int x, int y)
 	{
@@ -11,7 +12,7 @@ public class Tile
 		Y = y;
 	}
 
-	public void BindEntity(ITileEntity tileEntity)
+	public void BindEntity(IEntity tileEntity)
 	{
 		Entity = tileEntity;
 	}

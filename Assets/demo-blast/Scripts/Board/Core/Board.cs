@@ -1,18 +1,20 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEssentials.Utilities;
+using Random = UnityEngine.Random;
 
 public class Board : ITileListener
 {
 	private Tile[,] _tiles;
 	private Tile[] _tilesOrdered;
 
-	private List<ITileEntity> _entities;
-	private ITileEntityFactory _tileEntityFactory;
+	private List<IEntity> _entities;
+	private EntityFactory _tileEntityFactory;
 	private IBoardListener _listener;
 	private StoneColor[] _tempColors = new StoneColor[] { StoneColor.Red, StoneColor.Blue, StoneColor.Green, StoneColor.Yellow, StoneColor.Purple };
 
-	public Board(ITileEntityFactory tileEntityFactory, IBoardListener listener)
+	public Board(EntityFactory tileEntityFactory, IBoardListener listener)
 	{
 		_tileEntityFactory = tileEntityFactory;
 		_listener = listener;
@@ -22,7 +24,7 @@ public class Board : ITileListener
 	{
 		_tiles = new Tile[sizeX, sizeY];
 		_tilesOrdered = new Tile[sizeX * sizeY];
-		_entities = new List<ITileEntity>();
+		_entities = new List<IEntity>();
 
 		var orderedIndex = 0;
 		for(var y = 0; y < sizeY; y++)
@@ -44,7 +46,7 @@ public class Board : ITileListener
 
 		var randomColorIndex = Random.Range(0, _tempColors.Length - 1);
 		var randomColor = _tempColors[randomColorIndex];
-		var entityData = new TileEntityData()
+		var entityData = new EntityData()
 		{
 			entityType = EntityType.Stone,
 			stoneColor = randomColor
@@ -72,8 +74,7 @@ public class Board : ITileListener
 		if(matchedTiles.Count < 2)
 			return;
 
-		MatchTiles(matchedTiles);
-		DropEntities();
+		MatchTiles(matchedTiles, DropEntities);
 	}
 
 	private void CheckColorMatchAroundTile(int x, int y, StoneColor checkedColor, List<Tile> matchedTiles, List<Tile> chekcedTiles)
@@ -94,9 +95,9 @@ public class Board : ITileListener
 		CheckColorMatchAroundTile(checkedTile.X, checkedTile.Y + 1 ,checkedColor, matchedTiles, chekcedTiles);
     }
 
-	private void MatchTiles(List<Tile> matchedTiles)
+	private void MatchTiles(List<Tile> matchedTiles, Action onMatchComplete)
 	{
-		var matchedEntities = new List<ITileEntity>();
+		var matchedEntities = new List<IEntity>();
 		foreach(var tile in matchedTiles)
 		{
 			var entity = tile.Entity;
@@ -104,8 +105,7 @@ public class Board : ITileListener
 			_entities.Remove(entity);
 			matchedEntities.Add(entity);
 		}
-
-		_listener.OnEntitiesMatched(matchedEntities);
+		_listener.OnEntitiesMatched(matchedEntities, onMatchComplete);
 	}
 
 	private void DropEntities()
@@ -141,7 +141,7 @@ public class Board : ITileListener
 		{
 			var randomColorIndex = Random.Range(0, _tempColors.Length - 1);
 			var randomColor = _tempColors[randomColorIndex];
-			var entityData = new TileEntityData()
+			var entityData = new EntityData()
 			{
 				entityType = EntityType.Stone,
 				stoneColor = randomColor
@@ -162,6 +162,9 @@ public class Board : ITileListener
 				topTile.Entity = null;
 				emptyTile.Entity = entity;
 				droppedTiles.Add(emptyTile);
+
+				if(entity is ICollectible collectible && collectible.CanCollect(emptyTile))
+					collectible.Collect();
 			}
 			
 			GetTileFromAbove(topTile, processedTiles, droppedTiles);
