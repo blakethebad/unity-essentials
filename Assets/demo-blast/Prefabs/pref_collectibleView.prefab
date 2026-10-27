@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3164703158045067360}
   - component: {fileID: 2443662687396441706}
-  - component: {fileID: 7515637442269855255}
+  - component: {fileID: 182094560912752157}
   m_Layer: 0
   m_Name: pref_collectibleView
   m_TagString: Untagged
@@ -93,7 +93,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &7515637442269855255
+--- !u!114 &182094560912752157
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -102,7 +102,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 5401264301235348870}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b6cf4bfb3f6650806348811108d1fe3, type: 3}
+  m_Script: {fileID: 11500000, guid: 7a847db21a8f6a169e7632b97cddc6e2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StoneViewMono
+  m_EditorClassIdentifier: Assembly-CSharp::CollectibleViewMono
   spriteRenderer: {fileID: 2443662687396441706}
+  collectDuration: 0.5
+  collectScaleMultiplier: 1.2
+  collectRiseDistance: 1

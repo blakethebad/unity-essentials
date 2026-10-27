@@ -2,5 +2,5 @@ using PrimeTween;
 
 public interface ICollectibleView
 {
-	Tween ShowCollect();
+	Sequence ShowCollect();
 }

@@ -11,6 +11,7 @@ public class Main : MonoBehaviour
 
 	[SerializeField] private TileViewMono tileViewPrefab;
 	[SerializeField] private StoneViewMono stoneViewPrefab;
+	[SerializeField] private CollectibleViewMono collectibleViewPrefab;
 
 	private Board _board;
 
@@ -29,7 +30,7 @@ public class Main : MonoBehaviour
 
 		_board = new Board(entityFactory, boardView);
 
-		var entityViewFactory = new EntityViewFactory(stoneViewPrefab);
+		var entityViewFactory = new EntityViewFactory(stoneViewPrefab, collectibleViewPrefab);
 		boardView.SetupView(_board, tileViewFactory, entityViewFactory);
 		gridCamera.PositionCamera(sizeX, sizeY);
 		_board.GenerateBoard(sizeX, sizeY);

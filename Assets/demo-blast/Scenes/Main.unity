@@ -521,6 +521,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 624d0925c439a41df45e3daedf9b24de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardViewMono
+  cellDropDuration: 0.2
 --- !u!4 &1080164047
 Transform:
   m_ObjectHideFlags: 0
@@ -571,6 +572,7 @@ MonoBehaviour:
   boardView: {fileID: 1080164046}
   tileViewPrefab: {fileID: 6496817477389119527, guid: c741eea488ba4e8448d21502d9fa3d16, type: 3}
   stoneViewPrefab: {fileID: 7515637442269855255, guid: 7856c4b639182834c8e4d36d8da437e3, type: 3}
+  collectibleViewPrefab: {fileID: 182094560912752157, guid: a048da0ac3a2f5340bbb2755266a1fbb, type: 3}
 --- !u!4 &1970163300
 Transform:
   m_ObjectHideFlags: 0

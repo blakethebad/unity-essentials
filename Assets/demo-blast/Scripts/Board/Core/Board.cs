@@ -6,6 +6,8 @@ using Random = UnityEngine.Random;
 
 public class Board : ITileListener
 {
+	private const int TempCollectibleCount = 5;
+
 	private Tile[,] _tiles;
 	private Tile[] _tilesOrdered;
 
@@ -26,11 +28,14 @@ public class Board : ITileListener
 		_tilesOrdered = new Tile[sizeX * sizeY];
 		_entities = new List<IEntity>();
 
+		//TODO: Temporary until level data drives collectible placement
+		var collectibleIndices = GetRandomCollectibleIndices(sizeX, sizeY);
+
 		var orderedIndex = 0;
 		for(var y = 0; y < sizeY; y++)
 			for(var x = 0; x < sizeX; x++)
 			{
-				var tile = SetupTile(x,y);
+				var tile = SetupTile(x,y, collectibleIndices.Contains(orderedIndex));
 				_tilesOrdered[orderedIndex] = tile;
 				orderedIndex++;
 			}
@@ -38,7 +43,18 @@ public class Board : ITileListener
 		_listener.OnBoardGenerated(in _tilesOrdered);
 	}
 
-	private Tile SetupTile(int x, int y)
+	private HashSet<int> GetRandomCollectibleIndices(int sizeX, int sizeY)
+	{
+		// The bottom row (ordered indices 0..sizeX-1) is excluded
+		var collectibleIndices = new HashSet<int>();
+		var count = Math.Min(TempCollectibleCount, sizeX * (sizeY - 1));
+		while(collectibleIndices.Count < count)
+			collectibleIndices.Add(Random.Range(sizeX, sizeX * sizeY));
+
+		return collectibleIndices;
+	}
+
+	private Tile SetupTile(int x, int y, bool isCollectible)
 	{
 		var tile = new Tile();
 		tile.Initialize(x, y);
@@ -46,11 +62,13 @@ public class Board : ITileListener
 
 		var randomColorIndex = Random.Range(0, _tempColors.Length - 1);
 		var randomColor = _tempColors[randomColorIndex];
-		var entityData = new EntityData()
-		{
-			entityType = EntityType.Stone,
-			stoneColor = randomColor
-		};
+		var entityData = isCollectible
+			? new EntityData() { entityType = EntityType.Collectible }
+			: new EntityData()
+			{
+				entityType = EntityType.Stone,
+				stoneColor = randomColor
+			};
 
 		var tileEntity = _tileEntityFactory.Create(in entityData);
 		tile.BindEntity(tileEntity);
