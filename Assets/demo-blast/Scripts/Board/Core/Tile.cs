@@ -10,6 +10,7 @@ public class Tile
 	{
 		X = x;
 		Y = y;
+		IsBottomTile = y == 0;
 	}
 
 	public void BindEntity(IEntity tileEntity)

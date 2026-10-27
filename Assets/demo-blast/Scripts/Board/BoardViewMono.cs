@@ -9,6 +9,7 @@ public interface IBoardListener
 	void OnEntityCreated(int posX, int posY, IEntity entity, EntityData entityData);
 	void OnEntitiesMatched(List<IEntity> matchedEntities, Action onViewComplete);
 	void OnEntitiesDropped(List<Tile> droppedTiles, Action onViewComplete);
+	void OnEntitiesCollected(List<IEntity> collectedEntities, Action onViewComplete);
 }
 
 public class BoardViewMono : MonoBehaviour, IBoardListener
@@ -75,7 +76,6 @@ public class BoardViewMono : MonoBehaviour, IBoardListener
 
 	public void OnEntitiesDropped(List<Tile> droppedTiles, Action onViewComplete)
 	{
-		var collectedEntities = new List<IEntity>();
 		var dropSequence = Sequence.Create();
 		foreach(var tile in droppedTiles)
 		{
@@ -85,30 +85,22 @@ public class BoardViewMono : MonoBehaviour, IBoardListener
 
 			if(view is IDroppableView droppableView)
 				dropSequence.Group(droppableView.DropToTile(tile, cellDropDuration));
-
-			if(entity is ICollectible collectible && collectible.IsCollected)
-				collectedEntities.Add(entity);
-
 		}
 
-		dropSequence.OnComplete(() =>
-		{
-			if(collectedEntities.Count <= 0)
-			{
-				onViewComplete.Invoke();
-				return;
-			}
+		dropSequence.OnComplete(onViewComplete);
+	}
 
-			foreach (var collected in collectedEntities)
-			{
-				if (!_entityViewMap.TryGetValue(collected, out var view) || view is not ICollectibleView collectibleView)
-					continue;
-				collectibleView.ShowCollect().OnComplete(() =>
-				{
-					_tileEntityFactory.ReleaseView(view);
-				});
-			}
-			onViewComplete.Invoke();
-		});
+	public void OnEntitiesCollected(List<IEntity> collectedEntities, Action onViewComplete)
+	{
+		foreach (var entity in collectedEntities)
+		{
+			if (!_entityViewMap.TryGetValue(entity, out var view) || view is not ICollectibleView collectibleView)
+				continue;
+
+			_entityViewMap.Remove(entity);
+			collectibleView.ShowCollect().OnComplete(() => _tileEntityFactory.ReleaseView(view));
+		}
+
+		onViewComplete.Invoke();
 	}
 }

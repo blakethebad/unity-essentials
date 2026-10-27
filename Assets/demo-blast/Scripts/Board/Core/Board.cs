@@ -145,7 +145,29 @@ public class Board : ITileListener
 		foreach(var emptyTile in emptyTiles)
 			GetTileFromAbove(emptyTile, processedTiles, droppedTiles);
 
-		_listener.OnEntitiesDropped(droppedTiles, DropEntities);
+		_listener.OnEntitiesDropped(droppedTiles, CollectEntities);
+	}
+
+	private void CollectEntities()
+	{
+		var collectedEntities = new List<IEntity>();
+		foreach(var tile in _tilesOrdered)
+		{
+			if(tile.Entity is not ICollectible { IsCollected: true })
+				continue;
+
+			collectedEntities.Add(tile.Entity);
+			_entities.Remove(tile.Entity);
+			tile.Entity = null;
+		}
+
+		if(collectedEntities.Count <= 0)
+		{
+			DropEntities();
+			return;
+		}
+
+		_listener.OnEntitiesCollected(collectedEntities, DropEntities);
 	}
 
 	private void GetTileFromAbove(Tile emptyTile, List<Tile> processedTiles, List<Tile> droppedTiles)
