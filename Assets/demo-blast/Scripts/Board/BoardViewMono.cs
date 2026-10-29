@@ -10,6 +10,7 @@ public interface IBoardListener
 	void OnEntitiesMatched(List<IEntity> matchedEntities, Action onViewComplete);
 	void OnEntitiesDropped(List<Tile> droppedTiles, Action onViewComplete);
 	void OnEntitiesCollected(List<IEntity> collectedEntities, Action onViewComplete);
+	void OnEntitiesDamaged(List<IEntity> damagedEntities);
 }
 
 public class BoardViewMono : MonoBehaviour, IBoardListener
@@ -103,4 +104,19 @@ public class BoardViewMono : MonoBehaviour, IBoardListener
 
 		onViewComplete.Invoke();
 	}
+
+    public void OnEntitiesDamaged(List<IEntity> damagedEntities)
+    {
+		foreach(var entity in damagedEntities)
+		{
+			if(!_entityViewMap.TryGetValue(entity, out var view) || view is not IDamagableView damagable)
+				continue;
+
+			damagable.ShowDamageTaken().OnComplete(() =>
+			{
+				_tileEntityFactory.ReleaseView(view);
+			});
+
+		}
+    }
 }

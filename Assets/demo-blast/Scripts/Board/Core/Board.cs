@@ -16,6 +16,8 @@ public class Board : ITileListener
 	private IBoardListener _listener;
 	private StoneColor[] _tempColors = new StoneColor[] { StoneColor.Red, StoneColor.Blue, StoneColor.Green, StoneColor.Yellow, StoneColor.Purple };
 
+	private List<IDamagable> _damagables = new List<IDamagable>();
+
 	public Board(EntityFactory tileEntityFactory, IBoardListener listener)
 	{
 		_tileEntityFactory = tileEntityFactory;
@@ -92,7 +94,7 @@ public class Board : ITileListener
 		if(matchedTiles.Count < 2)
 			return;
 
-		MatchTiles(matchedTiles, DropEntities);
+		MatchTiles(matchedTiles);
 	}
 
 	private void CheckColorMatchAroundTile(int x, int y, StoneColor checkedColor, List<Tile> matchedTiles, List<Tile> chekcedTiles)
@@ -101,8 +103,14 @@ public class Board : ITileListener
 			return;
 
 		var checkedTile = _tiles[x,y];
-        if (chekcedTiles.Contains(checkedTile) || checkedTile.Entity is not Stone stone || stone.Color != checkedColor)
+        if (chekcedTiles.Contains(checkedTile))
             return;
+
+		if(checkedTile.Entity is IDamagable damagable)
+			_damagables.Add(damagable);
+		
+		if(checkedTile.Entity is not Stone stone || stone.Color != checkedColor)
+			return;
 
         chekcedTiles.Add(checkedTile);
         matchedTiles.Add(checkedTile);
@@ -113,7 +121,7 @@ public class Board : ITileListener
 		CheckColorMatchAroundTile(checkedTile.X, checkedTile.Y + 1 ,checkedColor, matchedTiles, chekcedTiles);
     }
 
-	private void MatchTiles(List<Tile> matchedTiles, Action onMatchComplete)
+	private void MatchTiles(List<Tile> matchedTiles)
 	{
 		var matchedEntities = new List<IEntity>();
 		foreach(var tile in matchedTiles)
@@ -123,7 +131,11 @@ public class Board : ITileListener
 			_entities.Remove(entity);
 			matchedEntities.Add(entity);
 		}
-		_listener.OnEntitiesMatched(matchedEntities, onMatchComplete);
+
+		foreach(var damagable in _damagables)
+			damagable.TakeDamage();
+
+		_listener.OnEntitiesMatched(matchedEntities, DropEntities);
 	}
 
 	private void DropEntities()

@@ -6,6 +6,7 @@ public class EntityFactory
 		{
 			EntityType.Stone => new Stone(entityData.stoneColor),
 			EntityType.Collectible => new Collectible(),
+			EntityType.Damagable => new DamagableEntity(entityData.damagableHealth),
 			_ => null,
 		};
 	}

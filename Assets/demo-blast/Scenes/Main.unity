@@ -573,6 +573,7 @@ MonoBehaviour:
   tileViewPrefab: {fileID: 6496817477389119527, guid: c741eea488ba4e8448d21502d9fa3d16, type: 3}
   stoneViewPrefab: {fileID: 7515637442269855255, guid: 7856c4b639182834c8e4d36d8da437e3, type: 3}
   collectibleViewPrefab: {fileID: 182094560912752157, guid: a048da0ac3a2f5340bbb2755266a1fbb, type: 3}
+  damagableViewPrefab: {fileID: 2958749874929212527, guid: c31a9c0ebbcea5940a7c0c5dcc3413e0, type: 3}
 --- !u!4 &1970163300
 Transform:
   m_ObjectHideFlags: 0
