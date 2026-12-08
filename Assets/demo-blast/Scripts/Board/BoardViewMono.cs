@@ -109,14 +109,15 @@ public class BoardViewMono : MonoBehaviour, IBoardListener
     {
 		foreach(var entity in damagedEntities)
 		{
-			if(!_entityViewMap.TryGetValue(entity, out var view) || view is not IDamagableView damagable)
+			if(!_entityViewMap.TryGetValue(entity, out var view) || view is not IDamagableView damagableView)
 				continue;
 
-			damagable.ShowDamageTaken().OnComplete(() =>
-			{
-				_tileEntityFactory.ReleaseView(view);
-			});
+			var damageTween = damagableView.ShowDamageTaken();
+			if(entity is IDamagable { IsAlive: true })
+				continue;
 
+			_entityViewMap.Remove(entity);
+			damageTween.OnComplete(() => _tileEntityFactory.ReleaseView(view));
 		}
     }
 }

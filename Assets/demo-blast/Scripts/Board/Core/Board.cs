@@ -12,16 +12,19 @@ public class Board : ITileListener
 	private Tile[] _tilesOrdered;
 
 	private List<IEntity> _entities;
-	private EntityFactory _tileEntityFactory;
 	private IBoardListener _listener;
-	private StoneColor[] _tempColors = new StoneColor[] { StoneColor.Red, StoneColor.Blue, StoneColor.Green, StoneColor.Yellow, StoneColor.Purple };
 
-	private List<IDamagable> _damagables = new List<IDamagable>();
+	private HashSet<Tile> _damagableTiles;
+	private EntitySpawner _entitySpawner;
+
+	private bool _isOnRefillProcess;
 
 	public Board(EntityFactory tileEntityFactory, IBoardListener listener)
 	{
-		_tileEntityFactory = tileEntityFactory;
 		_listener = listener;
+
+		_damagableTiles = new HashSet<Tile>();
+		_entitySpawner = new EntitySpawner(tileEntityFactory);
 	}
 
 	public void GenerateBoard(int sizeX, int sizeY)
@@ -31,13 +34,12 @@ public class Board : ITileListener
 		_entities = new List<IEntity>();
 
 		//TODO: Temporary until level data drives collectible placement
-		var collectibleIndices = GetRandomCollectibleIndices(sizeX, sizeY);
 
 		var orderedIndex = 0;
 		for(var y = 0; y < sizeY; y++)
 			for(var x = 0; x < sizeX; x++)
 			{
-				var tile = SetupTile(x,y, collectibleIndices.Contains(orderedIndex));
+				var tile = SetupTile(x,y);
 				_tilesOrdered[orderedIndex] = tile;
 				orderedIndex++;
 			}
@@ -45,34 +47,14 @@ public class Board : ITileListener
 		_listener.OnBoardGenerated(in _tilesOrdered);
 	}
 
-	private HashSet<int> GetRandomCollectibleIndices(int sizeX, int sizeY)
-	{
-		// The bottom row (ordered indices 0..sizeX-1) is excluded
-		var collectibleIndices = new HashSet<int>();
-		var count = Math.Min(TempCollectibleCount, sizeX * (sizeY - 1));
-		while(collectibleIndices.Count < count)
-			collectibleIndices.Add(Random.Range(sizeX, sizeX * sizeY));
 
-		return collectibleIndices;
-	}
-
-	private Tile SetupTile(int x, int y, bool isCollectible)
+	private Tile SetupTile(int x, int y)
 	{
 		var tile = new Tile();
 		tile.Initialize(x, y);
 		_tiles[x, y] = tile;
 
-		var randomColorIndex = Random.Range(0, _tempColors.Length - 1);
-		var randomColor = _tempColors[randomColorIndex];
-		var entityData = isCollectible
-			? new EntityData() { entityType = EntityType.Collectible }
-			: new EntityData()
-			{
-				entityType = EntityType.Stone,
-				stoneColor = randomColor
-			};
-
-		var tileEntity = _tileEntityFactory.Create(in entityData);
+		var tileEntity = _entitySpawner.SpawnEntity(tile, out var entityData);
 		tile.BindEntity(tileEntity);
 		_entities.Add(tileEntity);
 		_listener.OnEntityCreated(x, y, tileEntity, entityData);
@@ -89,6 +71,7 @@ public class Board : ITileListener
 
 		var matchedTiles = new List<Tile>();
 		var checkedTiles = new List<Tile>();
+		_damagableTiles.Clear();
 		CheckColorMatchAroundTile(x, y, stone.Color, matchedTiles, checkedTiles);
 
 		if(matchedTiles.Count < 2)
@@ -106,9 +89,9 @@ public class Board : ITileListener
         if (chekcedTiles.Contains(checkedTile))
             return;
 
-		if(checkedTile.Entity is IDamagable damagable)
-			_damagables.Add(damagable);
-		
+		if(checkedTile.Entity is IDamagable)
+			_damagableTiles.Add(checkedTile);
+
 		if(checkedTile.Entity is not Stone stone || stone.Color != checkedColor)
 			return;
 
@@ -132,15 +115,37 @@ public class Board : ITileListener
 			matchedEntities.Add(entity);
 		}
 
-		foreach(var damagable in _damagables)
+		var damagedEntities = new List<IEntity>();
+		foreach(var tile in _damagableTiles)
+		{
+			var entity = tile.Entity;
+			var damagable = (IDamagable) entity;
 			damagable.TakeDamage();
+			damagedEntities.Add(entity);
 
-		_listener.OnEntitiesMatched(matchedEntities, DropEntities);
+			if(damagable.IsAlive)
+				continue;
+
+			tile.Entity = null;
+			_entities.Remove(entity);
+		}
+
+		_listener.OnEntitiesDamaged(damagedEntities);
+		_listener.OnEntitiesMatched(matchedEntities, StartRefillProcess);
+	}
+
+	private void StartRefillProcess()
+	{
+		if(_isOnRefillProcess)
+			return;
+
+		DropEntities();
 	}
 
 	private void DropEntities()
 	{
 		var emptyTiles = new List<Tile>();
+		_isOnRefillProcess = true;
 
 		for(var i = 0; i < _tilesOrdered.Length; i++)
 		{
@@ -150,7 +155,10 @@ public class Board : ITileListener
 		}
 
 		if(emptyTiles.Count <= 0)
+		{
+			_isOnRefillProcess = false;
 			return;
+		}
 
 		var processedTiles = new List<Tile>();
 		var droppedTiles = new List<Tile>();
@@ -191,14 +199,7 @@ public class Board : ITileListener
 		var y = emptyTile.Y + 1;
 		if (y >= _tiles.GetLength(1) || y < 0)
 		{
-			var randomColorIndex = Random.Range(0, _tempColors.Length - 1);
-			var randomColor = _tempColors[randomColorIndex];
-			var entityData = new EntityData()
-			{
-				entityType = EntityType.Stone,
-				stoneColor = randomColor
-			};
-			var tileEntity = _tileEntityFactory.Create(in entityData);
+			var tileEntity = _entitySpawner.SpawnEntity(emptyTile, out var entityData);
 			emptyTile.BindEntity(tileEntity);
 			_listener.OnEntityCreated(x, y, tileEntity, entityData);
 

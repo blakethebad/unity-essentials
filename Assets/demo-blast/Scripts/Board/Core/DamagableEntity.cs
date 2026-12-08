@@ -2,7 +2,7 @@ using System;
 
 public class DamagableEntity : IEntity, IDamagable
 {
-    public bool IsAlive => _health <= 0;
+    public bool IsAlive => _health > 0;
 
 	private int _health;
 
@@ -14,6 +14,6 @@ public class DamagableEntity : IEntity, IDamagable
 
     public void TakeDamage()
     {
-		_health = Math.Max(0, _health--);
+		_health = Math.Max(0, _health - 1);
     }
 }
